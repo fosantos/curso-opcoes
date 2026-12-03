@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opções B3 — Curso Intermediário-Avançado</title>
+<meta name="description" content="Curso SPA de trading em opções na B3: volatilidade, gregas, spreads, rolagem e gestão de risco. Com simuladores e quizzes.">
+<style>
+:root{
+  --ink:#1a1e1c; --muted:#5b6360; --line:#dcd8ce; --bg:#ffffff;
+  --panel:#f2efe8; --side:#15211c; --side-ink:#e8ece9; --side-mut:#9aa8a2;
+  --acc:#0e6b3e; --acc-dk:#0a4f2d; --warn:#8a5a00; --warn-bg:#fdf3dc;
+  --bad:#b3261e; --bad-bg:#fbeae9; --good-bg:#e6f3ec; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25;margin:0 0 .5em}
+h1{font-size:1.9rem} h2{font-size:1.35rem;margin-top:1.8em} h3{font-size:1.05rem;margin-top:1.4em}
+p{margin:.6em 0} a{color:var(--acc)}
+.topbar{background:var(--side);color:var(--side-ink);padding:.7rem 1rem;
+  display:flex;gap:1rem;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.topbar .brand{font-family:Georgia,serif;font-size:1.05rem;font-weight:bold}
+.topbar .sub{color:var(--side-mut);font-size:.82rem}
+.topbar .sp{flex:1}
+.progress{font-size:.8rem;color:var(--side-mut)}
+.progressbar{width:180px;height:8px;background:#2a3833;border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:.5rem}
+.progressbar i{display:block;height:100%;background:#4cc38a;width:0}
+.btn{font:inherit;font-size:.88rem;cursor:pointer;border:1px solid var(--line);
+  background:#fff;color:var(--ink);padding:.45rem .9rem;border-radius:4px}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.primary:hover{background:var(--acc-dk)}
+.btn.ghost{background:transparent;border-color:#3a4a44;color:var(--side-ink)}
+.btn.small{font-size:.78rem;padding:.25rem .6rem}
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 53px)}
+nav.side{background:var(--side);color:var(--side-ink);padding:1rem .8rem}
+nav.side ol{list-style:none;margin:0;padding:0}
+nav.side li{margin:0 0 .15rem}
+nav.side button{width:100%;text-align:left;background:transparent;border:0;color:var(--side-ink);
+  font:inherit;font-size:.9rem;padding:.55rem .65rem;border-radius:6px;cursor:pointer;display:block}
+nav.side button:hover{background:#22332c}
+nav.side button[aria-current="true"]{background:#2c4438;outline:1px solid #4cc38a}
+nav.side .n{color:#4cc38a;font-family:var(--mono);font-size:.78rem;margin-right:.45rem}
+nav.side .st{float:right;font-size:.75rem;color:var(--side-mut)}
+nav.side .done .st{color:#4cc38a}
+main{padding:2rem 2.2rem 4rem;max-width:860px}
+.kicker{font-size:.8rem;color:var(--muted);margin:0 0 .3rem}
+.lead{font-size:1.08rem;color:#333}
+.rule{border:0;border-top:1px solid var(--line);margin:1.6rem 0}
+.callout{border:1px solid var(--line);border-left-width:4px;padding:.7rem .95rem;margin:1rem 0;background:#fff;border-radius:0 6px 6px 0}
+.callout.green{border-left-color:var(--acc);background:var(--good-bg)}
+.callout.amber{border-left-color:var(--warn);background:var(--warn-bg)}
+.callout.red{border-left-color:var(--bad);background:var(--bad-bg)}
+.callout p{margin:.3em 0;font-size:.93rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:1rem 0}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--panel);font-weight:600}
+code,kbd{font-family:var(--mono);font-size:.86em;background:var(--panel);padding:.1em .35em;border-radius:3px}
+pre{background:var(--side);color:var(--side-ink);padding:.9rem 1rem;overflow:auto;border-radius:6px;font-size:.84rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.field{margin:.55rem 0}
+.field label{display:block;font-size:.82rem;font-weight:600;margin-bottom:.2rem}
+.field input,.field select{font:inherit;font-size:.92rem;padding:.4rem .55rem;border:1px solid var(--line);border-radius:4px;width:100%;max-width:260px;background:#fff}
+.sim{background:#fbfaf7;border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem;margin:1.2rem 0}
+.sim h3{margin-top:0}
+canvas.payoff{width:100%;height:300px;border:1px solid var(--line);background:#fff;border-radius:4px}
+.legend{font-size:.82rem;color:var(--muted);margin-top:.4rem}
+.quiz{border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem;margin:1.2rem 0}
+.quiz .q{margin:.9rem 0;padding:.7rem .8rem;border:1px solid var(--line);border-radius:6px;background:#fff}
+.quiz .q p{font-weight:600;margin:0 0 .5rem;font-size:.95rem}
+.quiz label{display:block;font-size:.9rem;padding:.28rem .4rem;border-radius:4px;cursor:pointer}
+.quiz label:hover{background:var(--panel)}
+.quiz .fb{font-size:.88rem;margin-top:.4rem;display:none}
+.quiz .fb.ok{display:block;color:var(--acc-dk)}
+.quiz .fb.no{display:block;color:var(--bad)}
+#savewarn{display:none;background:var(--bad-bg);border:1px solid var(--bad);color:var(--bad);
+  padding:.6rem .9rem;font-size:.88rem;margin:0}
+footer.site{border-top:1px solid var(--line);padding:1.2rem 2.2rem;color:var(--muted);font-size:.82rem;max-width:860px}
+.pager{display:flex;gap:.6rem;margin-top:2rem;flex-wrap:wrap}
+.tag{display:inline-block;font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:.1rem .6rem;color:var(--muted);margin-right:.35rem}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:static}
+  main{padding:1.2rem 1rem 3rem}
+  .grid2{grid-template-columns:1fr}
+  .progressbar{width:120px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="savewarn" role="alert"></div>
+<header class="topbar">
+  <div><div class="brand">Opções B3 — Intermediário-Avançado</div>
+  <div class="sub">Venda de prêmio, spreads, volatilidade e gestão de risco · PETR4 · VALE3 · ITUB4 · BBAS3</div></div>
+  <div class="sp"></div>
+  <div class="progress"><span id="progtxt">0% concluído</span><span class="progressbar"><i id="progbar"></i></span></div>
+  <button class="btn ghost small" id="btn-reset" type="button">Zerar progresso</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Módulos"><ol id="navlist"></ol></nav>
+  <main id="content" tabindex="-1"></main>
+</div>
+<footer class="site">Conteúdo educacional. Opções envolvem risco de perda total do prêmio e, em vendas a descoberto, perdas potencialmente elevadas. Nada aqui é recomendação de investimento. Simuladores usam Black-Scholes europeu como aproximação didática; na B3 as opções sobre ações têm exercício americano e liquidação física.</footer>
+<script>
+"use strict";
+/* ---------- persistência (localStorage) com aviso visível em falha ---------- */
+var LSKEY = "curso-opcoes-b3-v1";
+var store = { read: {}, quiz: {} };
+function saveWarn(msg){
+  var el = document.getElementById("savewarn");
+  el.textContent = msg; el.style.display = "block";
+}
+function loadStore(){
+  try {
+    var raw = localStorage.getItem(LSKEY);
+    if (raw) { var p = JSON.parse(raw); if (p && p.read && p.quiz) store = p; }
+  } catch(e){ saveWarn("Aviso: não foi possível ler o progresso salvo (" + e.name + "). Seu progresso neste aparelho pode não carregar."); }
+}
+function persist(){
+  try { localStorage.setItem(LSKEY, JSON.stringify(store)); }
+  catch(e){ saveWarn("Aviso: progresso NÃO foi salvo — armazenamento bloqueado (" + e.name + "). Anote seu avanço manualmente."); }
+}
+/* ---------- conteúdo ---------- */
+var MODULES = [
+{ id:"m1", num:"01", title:"Microestrutura da B3: onde o prêmio mora",
+  tags:["B3","liquidez","séries","margem","custos"],
+  intro:"Por que a B3 premia quem vende prêmio com método — e pune quem compra especulação sem borda.",
+  body: [
+  "<p class='lead'>Na B3, opções sobre ações (PETR4, VALE3, ITUB4, BBAS3, ABEV3, B3SA3) têm vencimento mensal, exercício americano e liquidação física. A liquidez concentra-se no ATM e no vencimento corrente. Quem entende isso escolhe estratégias que o mercado realmente paga.</p>",
+  "<h2>1. O que é diferente na B3</h2>",
+  "<table><tr><th>Atributo</th><th>B3 (ações)</th><th>Implicação prática</th></tr>",
+  "<tr><td>Exercício</td><td>Americano</td><td>Risco de exercício antecipado, sobretudo pré-dividendo e puts ITM com juros altos.</td></tr>",
+  "<tr><td>Liquidação</td><td>Física (entrega de ações)</td><td>Posição exercida vira ação; provisione margem e custódia.</td></tr>",
+  "<tr><td>Vencimentos</td><td>Mensais (séries A–L), 3ª sexta</td><td>Theta acelera nas 2–3 últimas semanas; calendários se beneficiam.</td></tr>",
+  "<tr><td>Liquidez</td><td>Concentrada em poucos papéis/séries</td><td>Opere só séries com bid/ask negociável; evite far-OTM ilíquido.</td></tr>",
+  "<tr><td>Juros</td><td>Historicamente altos</td><td>Puts carregam valor embutido alto; calls ATM ficam relativamente baratas.</td></tr></table>",
+  "<div class='callout amber'><p><strong>Regra de liquidez:</strong> antes de montar, olhe bid/ask e negócios do dia. Spread maior que ~5–8% do prêmio ou série sem negócio = pule a operação. O slippage corrói a borda da venda de prêmio.</p></div>",
+  "<h2>2. Custos que definem a borda</h2>",
+  "<p>Corretagem (muitas corretoras zeraram para ações, mas confira opções), emolumentos B3, ISS e — o invisível — o <em>spread</em>. Em conta realista, uma trava que paga R$ 0,40 com spread de R$ 0,05 em cada ponta já entrega ~25% da borda ao mercado na entrada+saída. Por isso: poucas operações boas &gt; muitas operações medianas.</p>",
+  "<h2>3. Margem e garantias</h2>",
+  "<p>Venda a descoberto exige margem (ações, Tesouro, dinheiro). A corretora simula cenários de estresse (SPAN-like). Travas têm margem menor e definida — um dos motivos pelos quais <strong>spreads verticais</strong> são o veículo padrão deste curso para direcionais, e <strong>covered call / cash-secured put</strong> para renda sobre carteira.</p>",
+  "<div class='callout green'><p><strong>O que há de moderno e eficiente aqui:</strong> nada de roleta de 0DTE ilíquido. A borda consistente na B3 vem de (1) venda sistemática de prêmio com gestão, (2) spreads com risco definido, (3) seleção por volatilidade implícita (IV) alta, (4) rolagem disciplinada. É isso que o curso operacionaliza.</p></div>"
+  ].join("\n"),
+  quiz:[
+    {q:"Por que evitar séries far-OTM ilíquidas na B3?", opts:["Porque o prêmio é alto demais","Porque o spread e o slippage destroem a borda esperada","Porque elas vencem mais cedo","Porque não têm gregas"], a:1,
+     why:"Série ilíquida tem bid/ask largo e execução ruim; na venda de prêmio, o custo de entrada/saída pode superar a borda."},
+    {q:"O exercício americano implica:", opts:["Só pode ser exercido no vencimento","Pode ser exercido antes do vencimento — atenção a dividendos e puts ITM","Nunca há entrega física","Não há risco de margem"], a:1,
+     why:"Americano = exercício a qualquer momento. Pré-dividendo, calls ITM têm risco elevado de exercício antecipado."},
+    {q:"Qual combinação o curso adota como padrão na B3?", opts:["Compra de calls OTM alavancadas","Venda sistemática de prêmio + spreads de risco definido + filtro por IV","Day-trade de opções a mercado","Operar só no vencimento"], a:1,
+     why:"Venda de prêmio com risco definido, filtrada por IV alta e com rolagem/gestão, é a borda replicável na B3."}
+  ]},
+{ id:"m2", num:"02", title:"Volatilidade: IV, HV e o timing da venda",
+  tags:["IV","HV","IV Rank","skew","eventos"],
+  intro:"Vender prêmio quando a IV está cara e comprar proteção quando está barata. O resto é execução.",
+  body: [
+  "<p class='lead'>Preço de opção = valor intrínseco + valor extrínseco (tempo + volatilidade). Como vendedor, você vende extrínseco caro e recompra barato — ou deixa virar pó. O filtro é a volatilidade implícita (IV) contra a histórica (HV).</p>",
+  "<h2>1. IV x HV na prática</h2>",
+  "<p><strong>HV</strong>: quanto o papel andou (desvio anualizado dos retornos, 20–60 pregões). <strong>IV</strong>: quanto o mercado <em>acha</em> que vai andar, embutida no prêmio. IV &gt; HV com folga = prêmio gordo = ambiente vendedor. IV &lt; HV = prêmio magro = reduza venda, prefira travas compradas ou fique de fora.</p>",
+  "<pre>Exemplo (didático): PETR4 a R$ 40, HV20 = 28% a.a.\n- Call ATM 30 dias com IV 45%: extrínseco gordo → candidata a venda/trava de venda.\n- Mesma call com IV 22%: extrínseco magro → venda desinteressante.</pre>",
+  "<h2>2. IV Rank / IV Percentil (seu semáforo)</h2>",
+  "<p>Rank = onde a IV atual está na faixa de 52 semanas (0–100). Operacional: <strong>Rank &gt; 50</strong> libera venda de prêmio; <strong>&gt; 70</strong> permite tamanho cheio; <strong>&lt; 30</strong> só estruturas compradas ou nada. Monte sua tabela por papel — VALE3 tem regime próprio, ITUB4 outro.</p>",
+  "<h2>3. Skew e eventos B3</h2>",
+  "<p>Em ações B3, puts OTM costumam ter IV maior que calls OTM (skew de crash + custo de carrego). Balanços, eleições, Copom e dividendos inflam a IV e depois ela <em>desaba</em> (vol crush). Estratégia moderna: vender o evento via iron condor/trava curta e recomprar no crush — nunca comprar premium puro na véspera sem hedge.</p>",
+  "<div class='callout amber'><p><strong>Armadilha:</strong> IV alta por motivo real (balanço amanhã) não é 'prêmio grátis'. Dimensione menor e use risco definido. IV alta sem evento à vista é o cenário vendedor ideal.</p></div>"
+  ].join("\n"),
+  quiz:[
+    {q:"IV 48% com HV 26% e sem evento próximo indica:", opts:["Prêmio barato, hora de comprar a descoberto","Prêmio gordo, ambiente favorável à venda com gestão","Que a ação vai subir","Que o theta é zero"], a:1,
+     why:"IV bem acima da HV sem evento = mercado pagando caro pelo seguro; cenário vendedor clássico."},
+    {q:"O que é 'vol crush'?", opts:["Quebra da corretora","Desabamento da IV após o evento, derretendo o extrínseco","Alta da ação","Exercício antecipado"], a:1,
+     why:"Passado o evento, a incerteza some e a IV colapsa — quem vendeu o evento lucra com a queda do prêmio."},
+    {q:"Com IV Rank abaixo de 30, a postura correta é:", opts:["Vender dobrado","Operar só estruturas compradas ou ficar de fora","Vender puts a descoberto","Ignorar a IV"], a:1,
+     why:"IV barata = pouco prêmio para o risco assumido. Vendedor disciplinado espera a IV normalizar."}
+  ]},
+{ id:"m3", num:"03", title:"Gregas aplicadas + calculadora",
+  tags:["delta","theta","vega","gamma","simulador"],
+  intro:"As quatro gregas que mandam no P/L — e uma calculadora para sentir cada uma na mão.",
+  body: [
+  "<p class='lead'>Delta diz <em>quanto</em> você ganha se o papel andar; theta, quanto você ganha se <em>nada</em> acontecer; vega, quanto você ganha/perde se a IV mexer; gamma, o quanto seu delta muda. Vendedor de prêmio vive de theta positivo, delta controlado e vega negativo gerenciado.</p>",
+  "<table><tr><th>Gregas</th><th>Vendedor quer</th><th>Na prática B3</th></tr>",
+  "<tr><td><strong>Delta</strong> (direção)</td><td>neutro a levemente direcional</td><td>Covered call ~ +0,7/ação-lote; trava de venda ~ ±0,15–0,30.</td></tr>",
+  "<tr><td><strong>Theta</strong> (tempo)</td><td>positivo, colhendo todo dia</td><td>Acelera nas últimas 2–3 semanas; é o salário do vendedor.</td></tr>",
+  "<tr><td><strong>Vega</strong> (IV)</td><td>negativo pequeno</td><td>Venda sofre se IV explode; tamanho menor em pré-evento.</td></tr>",
+  "<tr><td><strong>Gamma</strong> (aceleração)</td><td>perto de zero</td><td>Gamma curto dói em gap; trava limita o estrago.</td></tr></table>",
+  "<div class='callout green'><p><strong>Regra de bolso:</strong> entre na venda com theta/dia pagando pelo menos 2–3x o custo de corretagem+spread por dia útil até o vencimento. Se não paga, a operação é hobby.</p></div>",
+  "<h2>Calculadora de gregas (Black-Scholes)</h2>",
+  "<p>Aproximação didática (modelo europeu, sem dividendos). Use para <em>sentir</em> as gregas antes de operar. <span id='bs-anchor'></span></p>",
+  "<div class='sim' id='bs-sim'><h3>Calculadora BS</h3>",
+  "<div class='grid2'><div>",
+  "<div class='field'><label>Tipo</label><select id='bs-tipo'><option value='call'>Call</option><option value='put'>Put</option></select></div>",
+  "<div class='field'><label>Spot (S) R$</label><input id='bs-s' type='number' value='40' step='0.1' min='0.5'></div>",
+  "<div class='field'><label>Strike (K) R$</label><input id='bs-k' type='number' value='40' step='0.1' min='0.5'></div>",
+  "<div class='field'><label>Dias até vencimento</label><input id='bs-t' type='number' value='30' step='1' min='1' max='730'></div>",
+  "</div><div>",
+  "<div class='field'><label>Volatilidade IV (% a.a.)</label><input id='bs-v' type='number' value='40' step='1' min='5' max='300'></div>",
+  "<div class='field'><label>Juros Selic (% a.a.)</label><input id='bs-r' type='number' value='10.5' step='0.25' min='0' max='50'></div>",
+  "<div class='field'><label>&nbsp;</label><button class='btn primary' id='bs-go' type='button'>Calcular</button></div>",
+  "</div></div><div id='bs-out'></div>",
+  "<p class='legend'>Saídas: prêmio teórico, delta, gamma, theta/dia, vega/1pp, rho. Lembre: B3 é exercício americano — valores perto do vencimento/dividendos divergem do modelo.</p></div>"
+  ].join("\n"),
+  quiz:[
+    {q:"Vendedor de prêmio típico quer qual combinação?", opts:["Theta positivo, delta controlado, vega negativo pequeno","Theta negativo e gamma alto","Delta máximo e vega máximo","Gregas zeradas sempre"], a:0,
+     why:"O salário do vendedor é o theta; delta e vega são os riscos a controlar/tamanho."},
+    {q:"O theta de uma opção vendida:", opts:["É prejuízo diário","É ganho diário se o resto ficar parado — acelera perto do vencimento","Não existe","Só aparece em puts"], a:1,
+     why:"Theta positivo na venda = extrínseco derretendo a seu favor, mais rápido no fim da série."},
+    {q:"Maior risco de uma posição com gamma curto (vendido)?", opts:["Juros caírem","Movimento brusco (gap) que joga o delta contra você rápido","Dividendo alto","Feriado"], a:1,
+     why:"Gamma curto acelera o delta adverso em movimentos fortes; travas e tamanho limitam esse risco."}
+  ]},
+{ id:"m4", num:"04", title:"Estratégias núcleo + simulador de payoff",
+  tags:["covered call","cash-secured put","spreads","iron condor","simulador"],
+  intro:"O arsenal enxuto que funciona na B3: renda sobre carteira e direcionais de risco definido.",
+  body: [
+  "<p class='lead'>Quatro estruturas cobrem ~90% das operações eficientes na B3. Todas vendem extrínseco caro, têm gestão clara e cabem na liquidez de PETR4/VALE3/ITUB4/BBAS3.</p>",
+  "<table><tr><th>Estratégia</th><th>Viés</th><th>Quando usar</th><th>Gestão padrão</th></tr>",
+  "<tr><td><strong>Covered call</strong> (ação + call vendida)</td><td>Neutro/altista leve</td><td>Carteira parada + IV Rank &gt; 50; strike acima do custo.</td><td>Recompra a 50% do prêmio ou rola 7–14 dias antes; pré-dividendo, rola/encerra.</td></tr>",
+  "<tr><td><strong>Cash-secured put</strong> (put vendida com caixa)</td><td>Altista (quer comprar mais barato)</td><td>IV alta, strike onde você aceita ser exercido.</td><td>Recompra a 50%; se ITM, rola para baixo/frente ou assume as ações.</td></tr>",
+  "<tr><td><strong>Spreads verticais</strong> (bull call / bear put)</td><td>Direcional com risco definido</td><td>Viés claro + IV cara na ponta vendida.</td><td>Realiza em 50–70% do lucro máximo; stop na perda de 1x o crédito.</td></tr>",
+  "<tr><td><strong>Iron condor / strangle vendido</strong></td><td>Neutro, range</td><td>IV alta sem evento; range técnico claro.</td><td>Encerra/ajusta se tocar uma perna; nunca segurar short ITM a descoberto no vencimento.</td></tr></table>",
+  "<div class='callout red'><p><strong>Proibido neste método:</strong> call/put vendida a descoberto sem trava e sem plano de ajuste; straddle comprado em véspera de balanço; martingale dobrando venda perdedora. São as três formas mais rápidas de devolver um ano de prêmio em uma tarde.</p></div>",
+  "<h2>Simulador de payoff no vencimento</h2>",
+  "<p>Escolha a estrutura, ajuste strikes e prêmios e veja lucro/prejuízo por preço do papel no vencimento.</p>",
+  "<div class='sim' id='po-sim'><h3>Payoff no vencimento</h3>",
+  "<div class='grid2'><div>",
+  "<div class='field'><label>Estratégia</label><select id='po-est'><option value='cc'>Covered call</option><option value='csp'>Cash-secured put</option><option value='bull'>Bull call spread</option><option value='bear'>Bear put spread</option><option value='ic'>Iron condor</option><option value='lc'>Call comprada</option><option value='lp'>Put comprada</option></select></div>",
+  "<div class='field'><label>Preço atual do papel R$</label><input id='po-spot' type='number' value='40' step='0.1' min='0.5'></div>",
+  "<div class='field'><label>Strike 1 / menor R$</label><input id='po-k1' type='number' value='40' step='0.1'></div>",
+  "<div class='field'><label>Strike 2 / maior R$</label><input id='po-k2' type='number' value='42' step='0.1'></div>",
+  "</div><div>",
+  "<div class='field'><label>Prêmio recebido (+) / pago (−) líquido R$</label><input id='po-prem' type='number' value='0.8' step='0.05'></div>",
+  "<div class='field'><label>Custo da ação (só covered call) R$</label><input id='po-cost' type='number' value='38' step='0.1'></div>",
+  "<div class='field'><label>Largura da asa (só iron condor) R$</label><input id='po-w' type='number' value='2' step='0.5' min='0.5'></div>",
+  "<div class='field'><label>&nbsp;</label><button class='btn primary' id='po-go' type='button'>Desenhar payoff</button></div>",
+  "</div></div><canvas class='payoff' id='po-cv' width='760' height='300'></canvas><div class='legend' id='po-leg'></div></div>"
+  ].join("\n"),
+  quiz:[
+    {q:"Covered call ideal na B3:", opts:["Strike abaixo do custo para 'garantir' prêmio","Strike acima do custo, IV Rank alto, rolagem antes do vencimento/dividendo","Qualquer strike, sem gestão","Só no dia do vencimento"], a:1,
+     why:"Strike acima do custo evita realizar prejuízo; IV alta paga bem; rolar evita exercício e captura novo extrínseco."},
+    {q:"Vantagem central do spread vertical sobre a venda a descoberto:", opts:["Lucro ilimitado","Risco definido e margem menor, com gestão objetiva","Não tem theta","Nunca dá prejuízo"], a:1,
+     why:"A ponta comprada limita a perda máxima e reduz margem — por isso é o veículo direcional padrão do curso."},
+    {q:"Iron condor deve ser evitado quando:", opts:["IV alta sem evento","Há evento binário próximo capaz de romper o range (balanço, decisão)","O range técnico está claro","Há liquidez nas pernas"], a:1,
+     why:"Evento binário rompe ranges e explode a IV; condor é estratégia de range calmo e IV gorda sem catalisador."}
+  ]},
+{ id:"m5", num:"05", title:"Rolagem, defesa e exercício",
+  tags:["rolagem","ajuste","dividendo","exercício"],
+  intro:"Profissional não 'acerta mais' — ajusta melhor. Rolagem e defesa transformam perda em gestão.",
+  body: [
+  "<p class='lead'>Toda venda nasce com plano de saída: lucro (recompra a ~50%), tempo (rola a 7–14 dias do vencimento) e dor (ajusta ao tocar a perna curta). Sem isso, você não tem estratégia — tem torcida.</p>",
+  "<h2>1. Rolagem: o motor da renda</h2>",
+  "<p><strong>Rolagem para frente:</strong> recompra a série curta e vende a próxima, geralmente pelo mesmo strike ou melhor. Faça por <em>crédito</em> (recebe para rolar) ou no máximo crédito zero. Regra: rolar covered call / put vendida quando faltarem 7–14 dias ou ao atingir 50% do prêmio — capture o próximo extrínseco em vez de espremer os últimos centavos com gamma alto.</p>",
+  "<h2>2. Defesa de spreads e condors</h2>",
+  "<p>Preço tocou a perna curta? Opções em ordem de preferência: (1) encerrar a estrutura e reavaliar; (2) rolar o spread para frente/mesmo delta por crédito; (3) inverter (roll para o outro lado) só se a tese mudou de verdade. Nunca converta trava em venda a descoberto 'para recuperar' — isso troca perda definida por perda aberta.</p>",
+  "<h2>3. Dividendos e exercício antecipado</h2>",
+  "<p>Na B3, ação cai ~o dividendo no ex-date e calls ITM/ATM são exercidas na véspera para capturar o provento. Agenda: confira a data-com de PETR4/VALE3/BBAS3/ITUB4 antes de vender call. Se sua short call está ITM perto da data-com, assuma exercício: rola, recompra ou aceita entregar as ações.</p>",
+  "<div class='callout amber'><p><strong>Checklist semanal (sexta):</strong> dias para o vencimento? % do prêmio capturado? alguma perna curta ameaçada? data-com/divulgacão próxima? Se qualquer resposta acender alerta, aja na sexta — não na segunda de gap.</p></div>"
+  ].join("\n"),
+  quiz:[
+    {q:"Quando rolar uma covered call vencedora?", opts:["Só no vencimento, sempre","A 7–14 dias do vencimento ou aos ~50% do prêmio, buscando crédito","Nunca, deixe exercer sempre","Só se estiver perdendo"], a:1,
+     why:"Rolar captura novo extrínseco e evita gamma/exercício do fim da série; 50% é o ponto eficiente histórico."},
+    {q:"Spread tocado na perna curta: o que NÃO fazer?", opts:["Encerrar e reavaliar","Rolar por crédito","Remover a ponta comprada para 'recuperar' (vira venda a descoberto)","Reduzir tamanho"], a:2,
+     why:"Tirar a proteção transforma perda definida em risco aberto — a forma clássica de blow-up."},
+    {q:"Short call ITM na véspera da data-com:", opts:["Sem risco, exercício só no vencimento","Alto risco de exercício antecipado — role, recompre ou entregue","Risco só para puts","Aguarde o dividendo cair na opção"], a:1,
+     why:"Titular exerce para receber o dividendo; vendedor de call precisa agir antes da data-com."}
+  ]},
+{ id:"m6", num:"06", title:"Gestão de risco e tamanho de posição",
+  tags:["sizing","margem","Kelly","diário"],
+  intro:"Venda de prêmio sem sizing é bomba-relógio. Com sizing, é negócio.",
+  body: [
+  "<p class='lead'>Vender opções tem alta taxa de acerto e perda ocasional maior que o ganho médio. A matemática só fecha com tamanho pequeno por trade, limite por papel e teto de margem. Aqui vai o padrão do curso.</p>",
+  "<h2>1. Regras de tamanho</h2>",
+  "<table><tr><th>Regra</th><th>Valor</th><th>Motivo</th></tr>",
+  "<tr><td>Risco por trade</td><td>≤ 1–2% do capital</td><td>Sobrevive a 5–10 perdas seguidas sem trauma.</td></tr>",
+  "<tr><td>Exposição por papel</td><td>≤ 10–15% do capital</td><td>PETR4 e VALE3 têm gap; concentrar é pedir para parar.</td></tr>",
+  "<tr><td>Margem utilizada</td><td>≤ 50% do disponível</td><td>Preserva poder de ajuste/rolagem no estresse.</td></tr>",
+  "<tr><td>Nº de posições</td><td>3–6 simultâneas</td><td>Diversifica sem virar monitoramento impossível.</td></tr></table>",
+  "<h2>2. Kelly fracionário (versão prática)</h2>",
+  "<p>Se sua covered call ganha ~70% das vezes pagando em média R$ 0,60 e perdendo R$ 1,20 nos 30%: expectativa = 0,7×0,6 − 0,3×1,2 = +R$ 0,06/lote. Positiva, mas fina — por isso o tamanho por trade fica em fração do Kelly (1/4 a 1/2 Kelly ≈ 1–2% de risco). Borda fina exige disciplina grossa.</p>",
+  "<h2>3. Diário e revisão mensal</h2>",
+  "<p>Registre: papel, estrutura, IV Rank na entrada, crédito, gestão feita, resultado líquido de custos. Revisão mensal: taxa de acerto, P/L por estrutura, erros de execução (entrou fora do plano? não rolou?). Corte a estrutura com 3 meses de expectativa negativa.</p>",
+  "<div class='callout red'><p><strong>Trava de segurança:</strong> perda de 6% no mês = pare de abrir novas vendas até o próximo vencimento; gerencie só o existente. Perda de 10% = zere vendas e revise o diário. Vendedor que não para quebra.</p></div>"
+  ].join("\n"),
+  quiz:[
+    {q:"Risco máximo por trade neste método:", opts:["10% do capital","1–2% do capital","50% da margem","Sem limite, com trava"], a:1,
+     why:"Venda de prêmio tem cauda; 1–2% por trade garante sobrevivência a sequências ruins."},
+    {q:"Por que limitar a margem a ~50%?", opts:["Para pagar menos corretagem","Para preservar poder de ajuste e rolagem no estresse","Porque trava não usa margem","Para operar mais"], a:1,
+     why:"No estresse a margem exigida sobe e surgem ajustes; sem folga você é zerado no pior momento."},
+    {q:"Atingiu −6% no mês. Conduta:", opts:["Dobrar a mão para recuperar","Parar de abrir novas vendas; gerenciar só o existente","Zerar tudo e comprar calls","Ignorar"], a:1,
+     why:"Trava mensal impede tilt e preserva capital para o próximo ciclo de prêmio."}
+  ]},
+{ id:"m7", num:"07", title:"Playbook operacional + prova final",
+  tags:["checklist","rotina","plano"],
+  intro:"Sua rotina semanal e o checklist de entrada — mais a prova final do curso.",
+  body: [
+  "<p class='lead'>Método resumido em uma rotina que cabe numa sexta-feira à tarde e num checklist de 2 minutos por trade.</p>",
+  "<h2>1. Rotina semanal</h2>",
+  "<pre>SEXTA (30–45 min)\n1. Atualize IV Rank de PETR4/VALE3/ITUB4/BBAS3 (+ sua carteira).\n2. Para cada posição: dias p/ vencimento, % prêmio capturado, perna curta ameaçada?\n3. Execute: recompras a 50%, rolagens 7–14 DTE, encerramentos.\n4. Novas vendas só com Rank &gt; 50, liquidez OK e sem evento binário.\n5. Confira agenda: data-com, balanços, Copom.\n\nDIÁRIO (5 min): posições exercidas? margem OK? notícia relevante?</pre>",
+  "<h2>2. Checklist de entrada (2 min)</h2>",
+  "<pre>[ ] IV Rank &gt; 50 (ideal &gt; 70 p/ tamanho cheio)?\n[ ] Liquidez: spread &lt; 5–8% do prêmio, com negócios hoje?\n[ ] Strike/estrutura dentro do plano (risco ≤ 1–2%)?\n[ ] Sem evento binário antes do vencimento (ou tamanho reduzido)?\n[ ] Data-com verificada (venda de call)?\n[ ] Saídas definidas: lucro 50%, tempo 7–14 DTE, ajuste se tocar?\n[ ] Margem após entrada ≤ 50%?</pre>",
+  "<div class='callout green'><p><strong>Meta realista:</strong> renda de 1–3% ao mês sobre o capital alocado, com meses negativos ocasionais controlados pelo sizing. Quem promete 10% ao mês vendendo prêmio ou está alavancado ou está vendendo curso, não operando.</p></div>",
+  "<h2>3. Prova final</h2>",
+  "<p>O quiz abaixo vale como prova final: acerte pelo menos 4 de 5 para concluir o curso com aproveitamento.</p>"
+  ].join("\n"),
+  quiz:[
+    {q:"Setup completo de venda na B3 inclui:", opts:["Só olhar o gráfico","IV Rank alto + liquidez + risco ≤1–2% + saídas definidas + agenda de eventos","Qualquer put com prêmio alto","Operar sempre a descoberto"], a:1, why:"É a conjunção dos filtros que cria a borda replicável."},
+    {q:"Covered call bateu 50% do prêmio com 20 dias p/ o vencimento:", opts:["Esperar o vencimento","Recomprar e/ou rolar para a próxima série por crédito","Vender mais calls no mesmo vencimento","Zerar a ação"], a:1, why:"Realizar a 50% e reciclar o capital no próximo extrínseco é mais eficiente que espremer gamma."},
+    {q:"Pré-balanço de VALE3 com IV nas alturas, você:", opts:["Vende condor tamanho cheio","Reduz tamanho, usa risco definido ou fica de fora do evento","Compra straddle grande","Vende puts a descoberto"], a:1, why:"IV de evento embute risco real de gap; tamanho menor ou de fora."},
+    {q:"Short call ITM perto da data-com da PETR4:", opts:["Ignora","Rola/recompra ou se prepara para entregar as ações","Compra mais calls","Troca por put"], a:1, why:"Exercício antecipado para captura do dividendo é o cenário-base."},
+    {q:"Perda mensal bateu −6%:", opts:["Segue abrindo vendas","Pausa novas vendas; gerencia o existente até o próximo ciclo","Dobra a mão","Muda para day-trade"], a:1, why:"Trava de segurança preserva capital e interrompe o tilt."}
+  ]}
+];
+/* ---------- navegação / render ---------- */
+var current = 0;
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function modDone(m){ return !!store.read[m.id] && !!store.quiz[m.id]; }
+function updateProgress(){
+  var d = 0, i;
+  for (i=0;i<MODULES.length;i++) if (modDone(MODULES[i])) d++;
+  var pct = Math.round(100*d/MODULES.length);
+  document.getElementById("progbar").style.width = pct + "%";
+  document.getElementById("progtxt").textContent = pct + "% concluído (" + d + "/" + MODULES.length + ")";
+}
+function renderNav(){
+  var ol = document.getElementById("navlist"); ol.innerHTML = "";
+  MODULES.forEach(function(m, i){
+    var li = document.createElement("li");
+    var ok = modDone(m);
+    if (ok) li.className = "done";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-current", i===current ? "true" : "false");
+    b.innerHTML = "<span class='n'>" + m.num + "</span>" + esc(m.title) +
+      "<span class='st'>" + (ok ? "✓" : (store.read[m.id] ? "lido" : "")) + "</span>";
+    b.addEventListener("click", function(){ go(i); });
+    li.appendChild(b); ol.appendChild(li);
+  });
+  updateProgress();
+}
+function quizHTML(m){
+  var h = "<div class='quiz' id='quiz'><h3>Quiz — " + esc(m.title) + "</h3>";
+  m.quiz.forEach(function(item, qi){
+    h += "<div class='q' data-qi='" + qi + "'><p>" + (qi+1) + ". " + esc(item.q) + "</p>";
+    item.opts.forEach(function(op, oi){
+      var id = "q" + qi + "o" + oi;
+      h += "<label><input type='radio' name='q" + qi + "' value='" + oi + "'> " + esc(op) + "</label>";
+    });
+    h += "<div class='fb' id='fb" + qi + "'></div></div>";
+  });
+  h += "<button class='btn primary' id='quiz-go' type='button'>Corrigir quiz</button> <span id='quiz-score' style='font-size:.9rem'></span></div>";
+  return h;
+}
+function renderModule(){
+  var m = MODULES[current];
+  var prev = current>0 ? "<button class='btn' id='pg-prev' type='button'>← " + esc(MODULES[current-1].num) + " Anterior</button>" : "";
+  var next = current<MODULES.length-1 ? "<button class='btn primary' id='pg-next' type='button'>Próximo " + esc(MODULES[current+1].num) + " →</button>" : "";
+  var tags = m.tags.map(function(t){ return "<span class='tag'>" + esc(t) + "</span>"; }).join("");
+  document.getElementById("content").innerHTML =
+    "<p class='kicker'>Módulo " + m.num + " de " + MODULES.length + "</p>" +
+    "<h1>" + esc(m.title) + "</h1><p class='lead'>" + esc(m.intro) + "</p>" +
+    "<p>" + tags + "</p><hr class='rule'>" + m.body +
+    "<hr class='rule'><label style='font-size:.9rem'><input type='checkbox' id='markread'> Marcar módulo como lido</label>" +
+    quizHTML(m) + "<div class='pager'>" + prev + next + "</div>";
+  document.getElementById("markread").checked = !!store.read[m.id];
+  document.getElementById("markread").addEventListener("change", function(ev){
+    store.read[m.id] = ev.target.checked ? 1 : 0; persist(); renderNav();
+  });
+  var pv = document.getElementById("pg-prev"); if (pv) pv.addEventListener("click", function(){ go(current-1); });
+  var nx = document.getElementById("pg-next"); if (nx) nx.addEventListener("click", function(){ go(current+1); });
+  document.getElementById("quiz-go").addEventListener("click", function(){ gradeQuiz(m); });
+  wireSimulators(m.id);
+  var done = store.quiz[m.id];
+  if (done) document.getElementById("quiz-score").textContent = "Última nota: " + done.score + "/" + done.total + ".";
+  renderNav();
+  document.getElementById("content").focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function go(i){
+  if (i<0) i=0; if (i>=MODULES.length) i=MODULES.length-1;
+  current = i; renderModule();
+}
+function gradeQuiz(m){
+  var score = 0;
+  m.quiz.forEach(function(item, qi){
+    var sel = document.querySelector("input[name='q" + qi + "']:checked");
+    var fb = document.getElementById("fb" + qi);
+    fb.className = "fb";
+    if (sel && +sel.value === item.a){ score++; fb.className = "fb ok"; fb.textContent = "Certo. " + item.why; }
+    else { fb.className = "fb no"; fb.textContent = "Resposta: " + item.opts[item.a] + ". " + item.why; }
+  });
+  var pass = score >= Math.ceil(m.quiz.length*0.7);
+  document.getElementById("quiz-score").textContent = "Nota: " + score + "/" + m.quiz.length + (pass ? " — aprovado." : " — revise e tente de novo.");
+  store.quiz[m.id] = {score:score, total:m.quiz.length};
+  persist(); renderNav();
+}
+/* ---------- Black-Scholes (europeu, didático) ---------- */
+function ndist(x){
+  var t = 1/(1+0.2316419*Math.abs(x));
+  var d = 0.3989423*Math.exp(-x*x/2);
+  var p = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+  return x>0 ? 1-p : p;
+}
+function bsCalc(tipo, S, K, T, v, r){
+  var d1 = (Math.log(S/K)+(r+v*v/2)*T)/(v*Math.sqrt(T));
+  var d2 = d1 - v*Math.sqrt(T);
+  var Nd1 = ndist(d1), Nd2 = ndist(d2);
+  var pdf = Math.exp(-d1*d1/2)/Math.sqrt(2*Math.PI);
+  var disc = Math.exp(-r*T);
+  var price, delta, theta, rho;
+  if (tipo === "call"){
+    price = S*Nd1 - K*disc*Nd2; delta = Nd1;
+    theta = (-S*pdf*v/(2*Math.sqrt(T)) - r*K*disc*Nd2)/365;
+    rho = K*T*disc*Nd2/100;
+  } else {
+    price = K*disc*(1-Nd2) - S*(1-Nd1); delta = Nd1-1;
+    theta = (-S*pdf*v/(2*Math.sqrt(T)) + r*K*disc*(1-Nd2))/365;
+    rho = -K*T*disc*(1-Nd2)/100;
+  }
+  var gamma = pdf/(S*v*Math.sqrt(T));
+  var vega = S*pdf*Math.sqrt(T)/100;
+  return {price:price, delta:delta, gamma:gamma, theta:theta, vega:vega, rho:rho};
+}
+function wireBS(){
+  var btn = document.getElementById("bs-go");
+  if (!btn) return;
+  btn.addEventListener("click", function(){
+    var tipo = document.getElementById("bs-tipo").value;
+    var S = +document.getElementById("bs-s").value, K = +document.getElementById("bs-k").value;
+    var T = (+document.getElementById("bs-t").value)/365, v = (+document.getElementById("bs-v").value)/100;
+    var r = (+document.getElementById("bs-r").value)/100;
+    var out = document.getElementById("bs-out");
+    if (!(S>0 && K>0 && T>0 && v>0)){
+      out.innerHTML = "<div class='callout red'><p>Confira os inputs: S, K, dias e IV precisam ser positivos.</p></div>"; return;
+    }
+    var g = bsCalc(tipo, S, K, T, v, r);
+    function f(x, d){ return x.toFixed(d===undefined?2:d); }
+    out.innerHTML = "<table><tr><th>Medida</th><th>Valor</th><th>Leitura</th></tr>" +
+      "<tr><td>Prêmio teórico</td><td><strong>R$ " + f(g.price) + "</strong></td><td>Compare com o mid da B3: acima = IV implícita maior.</td></tr>" +
+      "<tr><td>Delta</td><td>" + f(g.delta,3) + "</td><td>A cada R$ 1 da ação, a opção anda ~R$ " + Math.abs(g.delta).toFixed(2) + ".</td></tr>" +
+      "<tr><td>Gamma</td><td>" + f(g.gamma,4) + "</td><td>O delta muda isso por R$ 1 da ação.</td></tr>" +
+      "<tr><td>Theta/dia</td><td>" + f(g.theta,3) + "</td><td>Dono perde isso/dia; vendedor ganha.</td></tr>" +
+      "<tr><td>Vega/1pp IV</td><td>" + f(g.vega,3) + "</td><td>+1pp de IV move o prêmio nisso.</td></tr>" +
+      "<tr><td>Rho/1pp juros</td><td>" + f(g.rho,3) + "</td><td>Com Selic alta, puts sentem mais.</td></tr></table>";
+  });
+}
+/* ---------- payoff no vencimento ---------- */
+function payoffFn(est, k1, k2, prem, cost, w){
+  var lo = Math.min(k1,k2), hi = Math.max(k1,k2);
+  var call = function(s,k){ return Math.max(0, s-k); };
+  var put = function(s,k){ return Math.max(0, k-s); };
+  if (est==="cc") return function(s){ return (s-cost) - call(s,hi) + prem; };
+  if (est==="csp") return function(s){ return prem - put(s,lo); };
+  if (est==="bull") return function(s){ return call(s,lo) - call(s,hi) + prem; };
+  if (est==="bear") return function(s){ return put(s,hi) - put(s,lo) + prem; };
+  if (est==="lc") return function(s){ return call(s,lo) + prem; };
+  if (est==="lp") return function(s){ return put(s,lo) + prem; };
+  /* iron condor centrado entre k1..k2, asas de largura w, crédito prem */
+  return function(s){ return prem - put(s,lo) + put(s,lo-w) - call(s,hi) + call(s,hi+w); };
+}
+function drawPayoff(){
+  var cv = document.getElementById("po-cv");
+  if (!cv) return;
+  var est = document.getElementById("po-est").value;
+  var spot = +document.getElementById("po-spot").value || 40;
+  var k1 = +document.getElementById("po-k1").value || spot;
+  var k2 = +document.getElementById("po-k2").value || spot;
+  var prem = +document.getElementById("po-prem").value || 0;
+  var cost = +document.getElementById("po-cost").value || spot;
+  var w = +document.getElementById("po-w").value || 2;
+  var fn = payoffFn(est, k1, k2, prem, cost, w);
+  var lo = Math.min(k1,k2,spot,cost)-Math.max(4, spot*0.2);
+  var hi = Math.max(k1,k2,spot,cost)+Math.max(4, spot*0.2);
+  if (est==="ic"){ lo = Math.min(k1,k2)-w-Math.max(3,spot*0.15); hi = Math.max(k1,k2)+w+Math.max(3,spot*0.15); }
+  lo = Math.max(0.5, lo);
+  var N = 160, vals = [], be = [], i, s, v, mn = 1e18, mx = -1e18, prevS = lo, prevV = fn(lo);
+  for (i=0;i<=N;i++){ s = lo+(hi-lo)*i/N; v = fn(s); vals.push([s,v]);
+    if (v<mn) mn=v; if (v>mx) mx=v;
+    if (i>0 && ((prevV<0&&v>=0)||(prevV>0&&v<=0))) be.push(prevS+(s-prevS)*(0-prevV)/(v-prevV));
+    prevS=s; prevV=v;
+  }
+  if (mx-mn < 0.2){ mx += 0.5; mn -= 0.5; }
+  var ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height, P = 34;
+  ctx.clearRect(0,0,W,H);
+  var X = function(s){ return P+(s-lo)/(hi-lo)*(W-2*P); };
+  var Y = function(v){ return H-P-(v-mn)/(mx-mn)*(H-2*P); };
+  ctx.strokeStyle = "#dcd8ce"; ctx.lineWidth = 1;
+  ctx.strokeRect(P,P,W-2*P,H-2*P);
+  var y0 = Y(0);
+  if (y0>P && y0<H-P){ ctx.strokeStyle = "#888"; ctx.beginPath(); ctx.moveTo(P,y0); ctx.lineTo(W-P,y0); ctx.stroke(); }
+  /* área lucro/prejuízo */
+  ctx.beginPath(); ctx.moveTo(X(vals[0][0]), y0);
+  vals.forEach(function(p){ ctx.lineTo(X(p[0]), Y(p[1])); });
+  ctx.lineTo(X(vals[N][0]), y0); ctx.closePath();
+  ctx.fillStyle = "rgba(14,107,62,.12)"; ctx.fill();
+  ctx.beginPath(); vals.forEach(function(p,i){ if(i===0) ctx.moveTo(X(p[0]),Y(p[1])); else ctx.lineTo(X(p[0]),Y(p[1])); });
+  ctx.strokeStyle = "#0e6b3e"; ctx.lineWidth = 2.5; ctx.stroke();
+  /* spot */
+  ctx.strokeStyle = "#8a5a00"; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(X(spot),P); ctx.lineTo(X(spot),H-P); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#333"; ctx.font = "11px sans-serif";
+  ctx.fillText("R$ "+lo.toFixed(0), P, H-10);
+  ctx.fillText("R$ "+hi.toFixed(0), W-P-44, H-10);
+  ctx.fillText("spot R$ "+spot.toFixed(2), Math.min(X(spot)+4, W-90), P+12);
+  var pl = fn(spot);
+  var leg = "P/L se vencesse hoje a R$ " + spot.toFixed(2) + ": <strong>R$ " + pl.toFixed(2) + "</strong>";
+  leg += be.length ? " · breakeven: " + be.map(function(b){ return "R$ "+b.toFixed(2); }).join(" / ") : " · sem breakeven no intervalo";
+  leg += " · máx: R$ " + mx.toFixed(2) + " / mín: R$ " + mn.toFixed(2) + " (no gráfico).";
+  document.getElementById("po-leg").innerHTML = leg;
+}
+function wireSimulators(mid){
+  wireBS();
+  var btn = document.getElementById("po-go");
+  if (btn){ btn.addEventListener("click", drawPayoff); drawPayoff(); }
+  var b2 = document.getElementById("bs-go");
+  if (b2 && mid === "m3"){ b2.click(); }
+}
+/* ---------- init ---------- */
+function init(){
+  loadStore();
+  document.getElementById("btn-reset").addEventListener("click", function(){
+    if (!window.confirm("Zerar todo o progresso do curso neste navegador?")) return;
+    store = {read:{}, quiz:{}}; persist(); current = 0; renderModule();
+  });
+  renderModule();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
+</body>
+</html>
